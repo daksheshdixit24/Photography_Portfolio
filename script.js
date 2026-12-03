@@ -1,27 +1,3 @@
-// ------------------------------------------------------------
-// Projects on the wall. One entry = one framed work = one project.
-// To use a real photo, add  src: "images/your-photo.jpg"
-// and set ratio to the photo's width ÷ height (e.g. 3/2, 4/5).
-// "description" is the short text shown under each work (1–3 sentences).
-// "wall" is the background colour while that project is on screen;
-// "texture: 0" turns off the wall texture and grain for that project (1 = full).
-// ------------------------------------------------------------
-const projects = [
-  { title: "City of Chaos", place: "Jamalpur", year: 2026, count: 12, ratio: 2000 / 1501, wall: "#f0eee9", texture: 0, // Pantone 11-4201 Cloud Dancer
-    src: "images/city-of-chaos-cover.jpg?v=4", tones: ["#d8d2c8", "#9c958a"],
-    description: "A short description of the project goes here — what it is about and where it was made." },
-  { title: "Project Two",   place: "Place", year: 2025, count: 18, ratio: 3 / 2, wall: "#e9edf0", tones: ["#c9cfd4", "#6f7a82"],
-    description: "Two or three lines about the idea behind this series and what drew you to it." },
-  { title: "Project Three", place: "Place", year: 2025, count: 9,  ratio: 1,     wall: "#f3e7df", tones: ["#e1d9d0", "#b08f78"],
-    description: "A few words on the place, the people, or the light that shaped this work." },
-  { title: "Project Four",  place: "Place", year: 2024, count: 24, ratio: 2 / 3, wall: "#e8ece2", tones: ["#cfd3c8", "#7d8670"],
-    description: "Describe the project in a sentence or two. Keep it short; the photographs do the rest." },
-  { title: "Project Five",  place: "Place", year: 2024, count: 15, ratio: 16 / 10, wall: "#ecebe8", tones: ["#d4d4d4", "#5e5e5e"],
-    description: "Where, when and why — a brief note to set the scene for the viewer." },
-  { title: "Project Six",   place: "Place", year: 2023, count: 11, ratio: 4 / 5, wall: "#f1e6e4", tones: ["#dcd3cf", "#8e7069"],
-    description: "A short description of the project goes here." },
-];
-
 const wall = document.getElementById("wall");
 const track = document.getElementById("track");
 const countEl = document.getElementById("count");
@@ -47,14 +23,18 @@ projects.forEach((p, i) => {
     ? `<img src="${p.src}" alt="${p.title}" loading="lazy">`
     : `<div class="placeholder" style="--a:${p.tones[0]};--b:${p.tones[1]}"></div>`;
 
+  // the photo and the title both open the project's own page
+  const href = `project.html?p=${p.slug}`;
   work.innerHTML = `
     <div class="hang">
       <div class="sway">
-        <div class="frame"><div class="photo">${picture}</div></div>
+        <a class="work-link" href="${href}" aria-label="Open ${p.title}">
+          <div class="frame"><div class="photo">${picture}</div></div>
+        </a>
       </div>
     </div>
     <div class="label">
-      <h2>${p.title}</h2>
+      <a class="work-link" href="${href}"><h2>${p.title}</h2></a>
       <p>${p.place}, ${p.year}</p>
     </div>`;
   slide.appendChild(work);
@@ -216,7 +196,7 @@ addEventListener("keydown", (e) => {
 let touchX = 0, touchY = 0, touchStart = 0, swipe = null;
 wall.addEventListener("touchstart", (e) => {
   const t = e.touches[0];
-  touchX = t.clientX; touchY = t.clientY; touchStart = wallX; swipe = null;
+  touchX = t.clientX; touchY = t.clientY; touchStart = wallX; swipe = null; swiped = false;
   glideId++; gliding = false;               // stop any glide in progress
 }, { passive: true });
 wall.addEventListener("touchmove", (e) => {
@@ -229,9 +209,23 @@ wall.addEventListener("touchmove", (e) => {
 }, { passive: false });
 wall.addEventListener("touchend", (e) => {
   if (!swipe) return;
+  swiped = true;                            // a swipe is not a tap: don't open a project
   const t = e.changedTouches[0];
   const d = swipe === "x" ? t.clientX - touchX : t.clientY - touchY;
   glideTo(d < -40 ? index + 1 : d > 40 ? index - 1 : index);
+});
+
+// Clicking a project: open it — unless it's only peeking (then slide it into view
+// first), or the click was really the end of a swipe
+let swiped = false;
+wall.addEventListener("click", (e) => {
+  const link = e.target.closest(".work-link");
+  if (!link) return;
+  const i = works.indexOf(link.closest(".work"));
+  if (swiped || i !== index) {
+    e.preventDefault();
+    if (!swiped) glideTo(i);
+  }
 });
 
 // Re-measure if the window size changes

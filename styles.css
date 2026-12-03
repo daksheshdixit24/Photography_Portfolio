@@ -93,8 +93,8 @@ body::after {
   text-decoration: none;
   font-family: var(--sans);
   font-size: 18px;
-  font-weight: 500;
-  letter-spacing: -.01em;
+  font-weight: 300;                      /* Helvetica Neue Light */
+  letter-spacing: 0;
 }
 .count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .nav { display: flex; gap: 22px; }
@@ -431,3 +431,184 @@ body.about-page .top { background: transparent; backdrop-filter: blur(10px); -we
   .about-portrait .frame { animation: none; }
   .next svg { animation: none; }
 }
+
+/* ---------- Project page (project.html) ---------- */
+/* the home page locks scrolling (the wall moves sideways instead); these pages scroll normally */
+html.scroll-page { overflow-y: auto; height: auto; }
+body.project-page { overflow: auto; height: auto; min-height: 100%; }
+body.project-page .top { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.project {
+  padding: clamp(100px, 15vh, 160px) clamp(20px, 6vw, 80px) 60px;
+}
+.project-intro {
+  max-width: 1100px;
+  margin: 0 auto clamp(56px, 10vh, 100px);
+  text-align: center;
+}
+/* title: small and quiet — the photographs carry the page */
+.project-intro h1 {
+  margin: 0 0 6px;
+  font-weight: 300;                      /* Helvetica Neue Light */
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.2;
+  letter-spacing: .01em;
+}
+.project-meta { margin: 0; font-size: 12px; color: var(--muted); }
+.project-desc { margin: clamp(40px, 7vh, 64px) auto 0; max-width: 460px; font-size: 15px; line-height: 1.7; color: #444; }
+.project-desc:empty { display: none; }
+
+/* photographs: one after another, each whole (never cropped) */
+.project-photos {
+  display: grid;
+  justify-items: center;
+  gap: clamp(56px, 14vh, 140px);
+}
+.plate {
+  position: relative;
+  margin: 0;
+  width: min(100%, 1100px, calc(82vh * var(--r)));
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  background: rgba(0, 0, 0, .04);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, .06),
+    0 16px 34px -14px rgba(0, 0, 0, .28),
+    0 38px 60px -40px rgba(0, 0, 0, .25);
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1.1s ease, transform 1.3s var(--ease-out);
+}
+.plate.is-in { opacity: 1; transform: none; }
+.plate img, .plate .placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* next project, at the bottom */
+.project-next {
+  max-width: 1100px;
+  margin: clamp(90px, 18vh, 180px) auto 0;
+  padding-top: 28px;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+}
+.project-next a { display: inline-block; color: var(--ink); text-decoration: none; }
+.project-next-label { display: block; font-size: 12px; letter-spacing: .04em; color: var(--muted); margin-bottom: 8px; }
+.project-next-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -.015em;
+}
+.project-next svg { width: 34px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; transition: transform .4s var(--ease-out); }
+.project-next a:hover svg { transform: translateX(6px); }
+
+/* ---------- Home page: the thumbnail and title open the project ---------- */
+.work-link { color: inherit; text-decoration: none; display: block; }
+.work-link:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
+.label .work-link { display: inline; }
+.label .work-link h2 {
+  display: inline;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size .4s var(--ease-out);
+}
+.work:hover .label .work-link h2 { background-size: 100% 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plate { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- Chapters on a project page ---------- */
+.chapter {
+  justify-self: stretch;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 28px;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+  scroll-margin-top: 90px;            /* clears the header when jumped to */
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1.1s ease, transform 1.3s var(--ease-out);
+}
+.chapter.is-in { opacity: 1; transform: none; }
+.chapter + .plate { margin-top: calc(clamp(56px, 14vh, 140px) * -0.45); } /* photos sit closer to their heading */
+.chapter-no { display: block; font-size: 12px; letter-spacing: .04em; color: var(--muted); margin-bottom: 10px; }
+.chapter h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -.02em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter { opacity: 1; transform: none; transition: none; }
+}
+html.scroll-page { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html.scroll-page { scroll-behavior: auto; } }
+
+/* ---------- Project page: one picture per chapter, side by side under the title ---------- */
+.map {
+  --gap: clamp(28px, 6vw, 96px);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+  margin-top: clamp(36px, 6vh, 56px);
+}
+.map[hidden] { display: none; }
+.branch {
+  position: relative;
+  flex: 0 1 380px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.branch-pic {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  background: rgba(0, 0, 0, .04);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, .06),
+    0 14px 30px -14px rgba(0, 0, 0, .28);
+  transition: transform .6s var(--ease-out), box-shadow .6s var(--ease-out);
+}
+.branch-pic img, .branch-pic .placeholder {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover;
+}
+a.branch:hover .branch-pic {
+  transform: translateY(-6px);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, .06),
+    0 24px 40px -16px rgba(0, 0, 0, .32);
+}
+.branch-no { display: block; margin-top: 16px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }
+/* chapter name: hidden until the cursor is over the picture, then fades in on top of it */
+.branch-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  color: #fff;
+  font-size: clamp(16px, 1.5vw, 20px);
+  font-weight: 300;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
+  background: rgba(0, 0, 0, .55);
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+.branch:hover .branch-title { opacity: 1; }
+/* phones and tablets have no hover, so the name always shows there */
+@media (hover: none) {
+  .branch-title { opacity: 1; background: linear-gradient(transparent 55%, rgba(0, 0, 0, .45)); place-items: end center; }
+}
+.branch:focus-visible { outline: 1px solid var(--ink); outline-offset: 8px; }
