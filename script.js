@@ -54,10 +54,8 @@ projects.forEach((p, i) => {
       </div>
     </div>
     <div class="label">
-      <span class="no">${pad(i + 1)}</span>
       <h2>${p.title}</h2>
-      <p>${p.place}, ${p.year}<br>${p.count} photographs</p>
-      ${p.description ? `<p class="desc">${p.description}</p>` : ""}
+      <p>${p.place}, ${p.year}</p>
     </div>`;
   slide.appendChild(work);
   if (i > 0) track.appendChild(slide);

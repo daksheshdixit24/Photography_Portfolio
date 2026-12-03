@@ -87,7 +87,7 @@ body::after {
 }
 .top { top: 0; }
 .bottom { bottom: 0; }
-.top a { pointer-events: auto; }
+.top a, .bottom a { pointer-events: auto; }
 .name {
   color: inherit;
   text-decoration: none;
@@ -246,7 +246,7 @@ body::after {
   /* --fh = overall frame height; the white border (mount) is the same on all sides,
      and the opening inside always has the photo's exact shape, so nothing is cropped */
   --fh: calc(min(var(--h), calc(var(--cap, 78vw) / var(--r))) * var(--size, 1));
-  --mat: max(5px, calc(var(--fh) * .016));
+  --mat: max(3px, calc(var(--fh) * .008));
   width: max-content;
   padding: var(--mat);
   background: #fff;
