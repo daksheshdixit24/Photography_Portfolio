@@ -7,8 +7,8 @@
 // "texture: 0" turns off the wall texture and grain for that project (1 = full).
 // ------------------------------------------------------------
 const projects = [
-  { title: "Neighbourhood of Gods", place: "Jamalpur", year: 2026, count: 12, ratio: 2000 / 1501, wall: "#f0eee9", texture: 0, // Pantone 11-4201 Cloud Dancer
-    src: "images/neighbourhood-of-gods-01.jpg", tones: ["#d8d2c8", "#9c958a"],
+  { title: "City of Chaos", place: "Jamalpur", year: 2026, count: 12, ratio: 2000 / 1501, wall: "#f0eee9", texture: 0, // Pantone 11-4201 Cloud Dancer
+    src: "images/city-of-chaos-cover.jpg?v=4", tones: ["#d8d2c8", "#9c958a"],
     description: "A short description of the project goes here — what it is about and where it was made." },
   { title: "Project Two",   place: "Place", year: 2025, count: 18, ratio: 3 / 2, wall: "#e9edf0", tones: ["#c9cfd4", "#6f7a82"],
     description: "Two or three lines about the idea behind this series and what drew you to it." },

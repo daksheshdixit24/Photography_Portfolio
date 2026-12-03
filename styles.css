@@ -243,13 +243,12 @@ body::after {
 
 .frame {
   rotate: var(--tilt, 0deg);   /* the peeking photo leans slightly (set by script.js) */
-  /* --fh = overall frame height; the white border (mount) is the same on all sides,
-     and the opening inside always has the photo's exact shape, so nothing is cropped */
+  /* --fh = overall frame height; no border — the photo sits straight on the wall,
+     always in its exact shape, so nothing is cropped */
   --fh: calc(min(var(--h), calc(var(--cap, 78vw) / var(--r))) * var(--size, 1));
-  --mat: max(3px, calc(var(--fh) * .008));
+  --mat: 0px;
   width: max-content;
   padding: var(--mat);
-  background: #fff;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, .06),
     0 16px 34px -14px rgba(0, 0, 0, .28),
@@ -340,14 +339,14 @@ body.about-page { overflow: auto; height: auto; min-height: 100%; }
 body.about-page .top { background: transparent; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .about {
   display: grid;
-  grid-template-columns: auto minmax(0, 460px);
+  grid-template-columns: minmax(0, 460px);
   align-items: center;
   justify-content: center;
   gap: clamp(56px, 9vw, 140px);
   min-height: 100vh;
   padding: 120px clamp(24px, 6vw, 80px) 80px;
 }
-.about-portrait { margin: 0; --h: min(60vh, 560px); }
+.about-portrait { margin: 0; --h: min(30vh, 280px); }
 
 /* subtle entrance: the portrait fades up gently */
 .about-portrait .hang { translate: none; animation: none; opacity: 1; }
@@ -404,7 +403,7 @@ body.about-page .top { background: transparent; backdrop-filter: blur(10px); -we
     gap: 64px;
     padding-top: 130px;
   }
-  .about-portrait { --h: 46vh; justify-self: center; }
+  .about-portrait { --h: 23vh; justify-self: center; }
 }
 
 /* ---------- Phones ---------- */
