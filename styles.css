@@ -242,6 +242,7 @@ body::after {
 
 
 .frame {
+  rotate: var(--tilt, 0deg);   /* the peeking photo leans slightly (set by script.js) */
   /* --fh = overall frame height; the white border (mount) is the same on all sides,
      and the opening inside always has the photo's exact shape, so nothing is cropped */
   --fh: calc(min(var(--h), calc(var(--cap, 78vw) / var(--r))) * var(--size, 1));
@@ -317,6 +318,8 @@ body::after {
   font-size: 17px;
 }
 .label p { margin: 0; color: var(--muted); }
+.label > * { opacity: var(--details, 1); } /* hidden while the project is only peeking */
+.work { opacity: var(--present, 1); }      /* previous project fades out as it leaves */
 .label .desc {
   margin-top: 12px;
   color: #555;

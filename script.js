@@ -20,10 +20,6 @@ const projects = [
     description: "Where, when and why — a brief note to set the scene for the viewer." },
   { title: "Project Six",   place: "Place", year: 2023, count: 11, ratio: 4 / 5, wall: "#f1e6e4", tones: ["#dcd3cf", "#8e7069"],
     description: "A short description of the project goes here." },
-  { title: "Project Seven", place: "Place", year: 2023, count: 20, ratio: 3 / 2, wall: "#e6eaef", tones: ["#cdd2d9", "#4f5d6e"],
-    description: "One or two sentences about the series, its subject and its mood." },
-  { title: "Project Eight", place: "Place", year: 2022, count: 7,  ratio: 5 / 7, wall: "#f2ecdc", tones: ["#e0dccf", "#a19a7c"],
-    description: "A closing note about this body of work and what it means to you." },
 ];
 
 const wall = document.getElementById("wall");
@@ -85,7 +81,7 @@ function startHanging() {
         io.unobserve(e.target);
       });
     },
-    { root: wall, threshold: 0.35 }
+    { root: wall, threshold: 0 } // start as soon as any part shows, so a peeking photo appears too
   );
   works.forEach((w) => io.observe(w));
 }
@@ -93,8 +89,8 @@ setTimeout(startHanging, reduceMotion ? 0 : 300);
 
 // ---------- Layout: where each project sits on the wall ----------
 // Page 1 is a full screen. On every later page the current project sits in the
-// main area and a slice of the NEXT project peeks in at the right edge; the
-// previous project is always fully off-screen. The last project is centred.
+// main area and 10% of the NEXT photo peeks in (tilted, without its details);
+// the previous project fades out as it leaves. The last project is centred.
 let targets = [];   // scroll position for each page
 
 function offsetIn(el, ancestor) {
@@ -105,31 +101,33 @@ function offsetIn(el, ancestor) {
 
 function layoutWall() {
   const vw = wall.clientWidth;
-  const peek = clamp(vw * 0.07, 28, 110);     // how much of the next project shows
-  const edge = Math.min(48, vw * 0.06);       // minimum space left of the current project
+  const edge = Math.min(48, vw * 0.05);       // minimum space left of the current project
   const frames = works.map((w) => w.querySelector(".frame"));
   const fw = frames.map((f) => f.offsetWidth);
   const last = works.length - 1;
 
-  // ideal space to the left of each project (centred in the area before the peek)
-  const L = fw.map((w, i) => Math.max(edge, (i === last ? vw - w : vw - peek - w) / 2));
+  // how much of the NEXT photo shows on each page: 10% of that photo's width
+  const peek = fw.map((w, i) => (i < last ? fw[i + 1] * 0.1 : 0));
+  // space left of each project: centred in the area before the peek
+  const L = fw.map((w, i) => Math.max(edge, (vw - peek[i] - w) / 2));
 
-  // gaps between projects: wide enough that the previous one is always hidden
+  // gaps: exactly enough for the next photo to show its 10%
+  // (the previous project fades out as it leaves, so it never needs extra room)
   slides.forEach((s) => { s.style.marginLeft = ""; s.style.marginRight = ""; });
   const f1Right = offsetIn(frames[0], track) + fw[0];
   slides[1].style.marginLeft = `${Math.max(0, f1Right + L[1] - vw + 40)}px`;
-  const shadow = Math.min(40, vw * 0.05); // extra room so the previous frame's shadow never shows either
-  for (let i = 2; i <= last; i++) slides[i].style.marginLeft = `${Math.max(L[i - 1], L[i]) + shadow}px`;
+  for (let i = 2; i <= last; i++) {
+    // a project's label can be wider than a narrow photo, so use the project's full width
+    const width = Math.max(fw[i - 1], slides[i - 1].offsetWidth);
+    const gap = vw - peek[i - 1] - L[i - 1] - width;
+    slides[i].style.marginLeft = `${Math.max(8, gap)}px`;
+  }
   slides[last].style.marginRight = `${L[last]}px`;
 
-  // scroll positions
+  // where to stop for each page
   const x = frames.map((f) => offsetIn(f, track));
   targets = [0];
-  for (let i = 1; i <= last; i++) {
-    targets[i] = i === last
-      ? x[i] - L[i]
-      : Math.min(x[i + 1] - (vw - peek), x[i] - edge);
-  }
+  for (let i = 1; i <= last; i++) targets[i] = x[i] - L[i];
 }
 
 // which page we're on, as a smooth number (1.5 = halfway between pages 2 and 3)
@@ -146,19 +144,25 @@ layoutWall();
 // ---------- One scroll = one project ----------
 let index = 0;          // which slide is showing
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-wall.scrollLeft = 0;    // always open on the first screen
+// The wall is moved with a GPU transform (much smoother than scrolling a hidden container)
+let wallX = 0;
+function setWallX(x) {
+  wallX = x;
+  track.style.transform = `translate3d(${-x}px, 0, 0)`;
+}
+setWallX(0);            // always open on the first screen
 let glideId = 0;        // cancels an older glide if a new one starts
 let gliding = false;
 
 function glideTo(i) {
   index = clamp(i, 0, slides.length - 1);
-  const start = wall.scrollLeft;
+  const start = wallX;
   const end = targets[index];
   const dist = end - start;
   const id = ++glideId;
   const duration = reduceMotion ? 0 : 750;
 
-  if (!duration || Math.abs(dist) < 1) { wall.scrollLeft = end; return; }
+  if (!duration || Math.abs(dist) < 1) { setWallX(end); return; }
 
   gliding = true;
   const t0 = performance.now();
@@ -167,7 +171,7 @@ function glideTo(i) {
   (function step(now) {
     if (id !== glideId) return;
     const t = Math.min((now - t0) / duration, 1);
-    wall.scrollLeft = start + dist * ease(t);
+    setWallX(start + dist * ease(t));
     if (t < 1) requestAnimationFrame(step);
     else gliding = false;
   })(t0);
@@ -214,7 +218,7 @@ addEventListener("keydown", (e) => {
 let touchX = 0, touchY = 0, touchStart = 0, swipe = null;
 wall.addEventListener("touchstart", (e) => {
   const t = e.touches[0];
-  touchX = t.clientX; touchY = t.clientY; touchStart = wall.scrollLeft; swipe = null;
+  touchX = t.clientX; touchY = t.clientY; touchStart = wallX; swipe = null;
   glideId++; gliding = false;               // stop any glide in progress
 }, { passive: true });
 wall.addEventListener("touchmove", (e) => {
@@ -223,7 +227,7 @@ wall.addEventListener("touchmove", (e) => {
   if (!swipe && Math.hypot(dx, dy) > 6) swipe = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
   if (!swipe) return;
   e.preventDefault();
-  if (swipe === "x") wall.scrollLeft = touchStart - dx;
+  if (swipe === "x") setWallX(touchStart - dx);
 }, { passive: false });
 wall.addEventListener("touchend", (e) => {
   if (!swipe) return;
@@ -233,8 +237,8 @@ wall.addEventListener("touchend", (e) => {
 });
 
 // Re-measure if the window size changes
-addEventListener("resize", () => { layoutWall(); wall.scrollLeft = targets[index]; });
-addEventListener("load", () => { layoutWall(); wall.scrollLeft = targets[index]; });
+addEventListener("resize", () => { layoutWall(); setWallX(targets[index]); });
+addEventListener("load", () => { layoutWall(); setWallX(targets[index]); });
 
 // ---------- Wall colour: fades between each project's own colour ----------
 const hexToRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
@@ -274,14 +278,20 @@ const progressTrack = document.querySelector(".progress");
 let last = 0, velocity = 0;
 
 function tick() {
-  const x = wall.scrollLeft;
+  const x = wallX;
   velocity += (x - last - velocity) * 0.06;
   last = x;
 
   const pos = posAt(x);              // 0 = first page (project 1), 1 = project 2, …
   works.forEach((w, i) => {
-    const offset = i - pos;         // 0 when this project is on screen
-    if (reduceMotion || Math.abs(offset) > 1.5) return;
+    const offset = i - pos;         // 0 when this project is on screen, 1 when it's peeking
+    if (Math.abs(offset) > 1.5) return;
+    // while peeking: tilted a little, details hidden; both settle as it arrives
+    w.style.setProperty("--tilt", `${(clamp(offset, 0, 1) * 3).toFixed(2)}deg`);
+    w.style.setProperty("--details", (1 - clamp((offset - 0.15) / 0.35, 0, 1)).toFixed(2));
+    // the previous project fades away as it leaves to the left
+    w.style.setProperty("--present", (1 - clamp((-offset - 0.25) / 0.45, 0, 1)).toFixed(2));
+    if (reduceMotion) return;
     w.style.setProperty("--px", `${clamp(offset * -6, -7, 7).toFixed(2)}%`);
     w.style.setProperty("--sway", `${clamp(velocity * -0.02, -1, 1).toFixed(2)}deg`);
   });
