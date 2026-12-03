@@ -3,10 +3,11 @@
 // To use a real photo, add  src: "images/your-photo.jpg"
 // and set ratio to the photo's width ÷ height (e.g. 3/2, 4/5).
 // "description" is the short text shown under each work (1–3 sentences).
-// "wall" is the background colour while that project is on screen.
+// "wall" is the background colour while that project is on screen;
+// "texture: 0" turns off the wall texture and grain for that project (1 = full).
 // ------------------------------------------------------------
 const projects = [
-  { title: "Neighbourhood of Gods", place: "Jamalpur", year: 2026, count: 12, ratio: 2000 / 1501, wall: "#f6f1e9",
+  { title: "Neighbourhood of Gods", place: "Jamalpur", year: 2026, count: 12, ratio: 2000 / 1501, wall: "#f0eee9", texture: 0, // Pantone 11-4201 Cloud Dancer
     src: "images/neighbourhood-of-gods-01.jpg", tones: ["#d8d2c8", "#9c958a"],
     description: "A short description of the project goes here — what it is about and where it was made." },
   { title: "Project Two",   place: "Place", year: 2025, count: 18, ratio: 3 / 2, wall: "#e9edf0", tones: ["#c9cfd4", "#6f7a82"],
@@ -170,14 +171,17 @@ addEventListener("resize", () => { wall.scrollLeft = index * wall.clientWidth; }
 // ---------- Wall colour: fades between each project's own colour ----------
 const hexToRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
 const wallColours = projects.map((p) => hexToRgb(p.wall || "#f6f1e9"));
+const textures = projects.map((p) => (p.texture ?? 1));
 const rootStyle = document.documentElement.style;
-let lastWall = "";
+let lastWall = "", lastTex = "";
 function paintWall(pos) {
   const i = clamp(Math.floor(pos), 0, wallColours.length - 1);
   const j = clamp(i + 1, 0, wallColours.length - 1);
   const t = clamp(pos - i, 0, 1);
   const rgb = wallColours[i].map((c, k) => Math.round(c + (wallColours[j][k] - c) * t));
   const colour = `rgb(${rgb.join(",")})`;
+  const tex = (textures[i] + (textures[j] - textures[i]) * t).toFixed(2);
+  if (tex !== lastTex) { document.documentElement.style.setProperty("--texture", tex); lastTex = tex; }
   if (colour !== lastWall) {
     rootStyle.backgroundColor = colour;
     // progress bar: a deeper shade of the same wall colour (an exact match would be invisible)
