@@ -91,6 +91,58 @@ function startHanging() {
 }
 setTimeout(startHanging, reduceMotion ? 0 : 300);
 
+// ---------- Layout: where each project sits on the wall ----------
+// Page 1 is a full screen. On every later page the current project sits in the
+// main area and a slice of the NEXT project peeks in at the right edge; the
+// previous project is always fully off-screen. The last project is centred.
+let targets = [];   // scroll position for each page
+
+function offsetIn(el, ancestor) {
+  let x = 0;
+  while (el && el !== ancestor) { x += el.offsetLeft; el = el.offsetParent; }
+  return x;
+}
+
+function layoutWall() {
+  const vw = wall.clientWidth;
+  const peek = clamp(vw * 0.07, 28, 110);     // how much of the next project shows
+  const edge = Math.min(48, vw * 0.06);       // minimum space left of the current project
+  const frames = works.map((w) => w.querySelector(".frame"));
+  const fw = frames.map((f) => f.offsetWidth);
+  const last = works.length - 1;
+
+  // ideal space to the left of each project (centred in the area before the peek)
+  const L = fw.map((w, i) => Math.max(edge, (i === last ? vw - w : vw - peek - w) / 2));
+
+  // gaps between projects: wide enough that the previous one is always hidden
+  slides.forEach((s) => { s.style.marginLeft = ""; s.style.marginRight = ""; });
+  const f1Right = offsetIn(frames[0], track) + fw[0];
+  slides[1].style.marginLeft = `${Math.max(0, f1Right + L[1] - vw + 40)}px`;
+  const shadow = Math.min(40, vw * 0.05); // extra room so the previous frame's shadow never shows either
+  for (let i = 2; i <= last; i++) slides[i].style.marginLeft = `${Math.max(L[i - 1], L[i]) + shadow}px`;
+  slides[last].style.marginRight = `${L[last]}px`;
+
+  // scroll positions
+  const x = frames.map((f) => offsetIn(f, track));
+  targets = [0];
+  for (let i = 1; i <= last; i++) {
+    targets[i] = i === last
+      ? x[i] - L[i]
+      : Math.min(x[i + 1] - (vw - peek), x[i] - edge);
+  }
+}
+
+// which page we're on, as a smooth number (1.5 = halfway between pages 2 and 3)
+function posAt(x) {
+  if (x <= targets[0]) return 0;
+  for (let i = 0; i < targets.length - 1; i++) {
+    if (x < targets[i + 1]) return i + (x - targets[i]) / (targets[i + 1] - targets[i]);
+  }
+  return targets.length - 1;
+}
+
+layoutWall();
+
 // ---------- One scroll = one project ----------
 let index = 0;          // which slide is showing
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -101,7 +153,7 @@ let gliding = false;
 function glideTo(i) {
   index = clamp(i, 0, slides.length - 1);
   const start = wall.scrollLeft;
-  const end = index * wall.clientWidth;
+  const end = targets[index];
   const dist = end - start;
   const id = ++glideId;
   const duration = reduceMotion ? 0 : 750;
@@ -109,7 +161,6 @@ function glideTo(i) {
   if (!duration || Math.abs(dist) < 1) { wall.scrollLeft = end; return; }
 
   gliding = true;
-  wall.classList.add("is-gliding"); // pause snapping while we animate
   const t0 = performance.now();
   const ease = (t) => 1 - Math.pow(1 - t, 4); // moves at once, then settles gently
 
@@ -118,7 +169,7 @@ function glideTo(i) {
     const t = Math.min((now - t0) / duration, 1);
     wall.scrollLeft = start + dist * ease(t);
     if (t < 1) requestAnimationFrame(step);
-    else { gliding = false; wall.classList.remove("is-gliding"); }
+    else gliding = false;
   })(t0);
 }
 
@@ -159,14 +210,31 @@ addEventListener("keydown", (e) => {
   if (e.key === "End") glideTo(slides.length - 1);
 });
 
-// Touch: swiping uses the browser's own snapping (one slide per swipe);
-// keep our index in step with wherever it lands.
-wall.addEventListener("scroll", () => {
-  if (!gliding) index = Math.round(wall.scrollLeft / wall.clientWidth);
+// Touch: the wall follows your finger; on release it settles one project over
+let touchX = 0, touchY = 0, touchStart = 0, swipe = null;
+wall.addEventListener("touchstart", (e) => {
+  const t = e.touches[0];
+  touchX = t.clientX; touchY = t.clientY; touchStart = wall.scrollLeft; swipe = null;
+  glideId++; gliding = false;               // stop any glide in progress
 }, { passive: true });
+wall.addEventListener("touchmove", (e) => {
+  const t = e.touches[0];
+  const dx = t.clientX - touchX, dy = t.clientY - touchY;
+  if (!swipe && Math.hypot(dx, dy) > 6) swipe = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+  if (!swipe) return;
+  e.preventDefault();
+  if (swipe === "x") wall.scrollLeft = touchStart - dx;
+}, { passive: false });
+wall.addEventListener("touchend", (e) => {
+  if (!swipe) return;
+  const t = e.changedTouches[0];
+  const d = swipe === "x" ? t.clientX - touchX : t.clientY - touchY;
+  glideTo(d < -40 ? index + 1 : d > 40 ? index - 1 : index);
+});
 
-// Keep the current project centred if the window is resized
-addEventListener("resize", () => { wall.scrollLeft = index * wall.clientWidth; });
+// Re-measure if the window size changes
+addEventListener("resize", () => { layoutWall(); wall.scrollLeft = targets[index]; });
+addEventListener("load", () => { layoutWall(); wall.scrollLeft = targets[index]; });
 
 // ---------- Wall colour: fades between each project's own colour ----------
 const hexToRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
@@ -210,7 +278,7 @@ function tick() {
   velocity += (x - last - velocity) * 0.06;
   last = x;
 
-  const pos = x / wall.clientWidth; // 0 = first screen (project 1), 1 = project 2, …
+  const pos = posAt(x);              // 0 = first page (project 1), 1 = project 2, …
   works.forEach((w, i) => {
     const offset = i - pos;         // 0 when this project is on screen
     if (reduceMotion || Math.abs(offset) > 1.5) return;

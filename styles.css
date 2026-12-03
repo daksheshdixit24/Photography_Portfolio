@@ -123,8 +123,7 @@ body::after {
 .wall {
   position: fixed;
   inset: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;   /* moved only by script.js (scroll, swipe, keys, arrow) */
   outline: none;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -132,6 +131,7 @@ body::after {
 .wall::-webkit-scrollbar { display: none; }
 
 .track {
+  position: relative;
   display: flex;
   width: max-content;
   height: 100%;
@@ -140,19 +140,21 @@ body::after {
 
 
 /* one project per screen; snapping makes each swipe land on exactly one */
-.wall { scroll-snap-type: x mandatory; }
-.wall.is-gliding { scroll-snap-type: none; }
 .intro-slide .work { --size: .95; } /* project 1: 5% smaller */
+/* each project takes only its own width; script.js sets the spacing between them */
 .slide {
-  flex: 0 0 100vw;
-  width: 100vw;
+  flex: 0 0 auto;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 72px 0 64px;
+}
+/* page 1 ("Projects" + project 1) is one full screen */
+.intro-slide {
+  flex: 0 0 100vw;
+  width: 100vw;
   padding: 72px clamp(20px, 6vw, 80px) 64px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
 
 .intro-slide { gap: clamp(48px, 9vw, 150px); }
@@ -242,7 +244,7 @@ body::after {
 .frame {
   /* --fh = overall frame height; the white border (mount) is the same on all sides,
      and the opening inside always has the photo's exact shape, so nothing is cropped */
-  --fh: calc(min(var(--h), calc(78vw / var(--r))) * var(--size, 1));
+  --fh: calc(min(var(--h), calc(var(--cap, 78vw) / var(--r))) * var(--size, 1));
   --mat: max(5px, calc(var(--fh) * .016));
   width: max-content;
   padding: var(--mat);
@@ -415,6 +417,7 @@ body.about-page .top { background: transparent; backdrop-filter: blur(10px); -we
 }
 @media (max-width: 600px) {
   :root { --h: 50vh; }
+  .slide:not(.intro-slide) .work { --cap: 68vw; } /* leaves room for the next project to peek in */
   .label { margin-top: 22px; }
 }
 
