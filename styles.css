@@ -1,4 +1,5 @@
 :root {
+  --wall: #f6f1e9;                 /* warm beige gallery wall */
   --ink: #111;
   --muted: #8b8b8b;
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -12,11 +13,37 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: #fff;
+  background: var(--wall);
   color: var(--ink);
   overflow: hidden;
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Wall texture ----------
+   Drawn by the browser (no image files): fine plaster grain plus soft,
+   uneven patches, and a gentle pool of gallery light from above. */
+html {
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 252, 245, .55), transparent 60%),
+    var(--wall);
+  background-attachment: fixed;
+}
+body { background: transparent; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .38;
+  background-image:
+    /* fine grain */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .28 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    /* soft plaster patches */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .38 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 220px 220px, 900px 900px;
 }
 
 /* ---------- Header & footer ---------- */
@@ -56,7 +83,7 @@ html, body {
   position: relative;
   width: min(220px, 40vw);
   height: 1px;
-  background: #e6e6e6;
+  background: rgba(0, 0, 0, .1);
   overflow: hidden;
 }
 .progress i {
@@ -151,16 +178,6 @@ html, body {
   transform: rotate(var(--sway, 0deg));
 }
 
-.wire {
-  position: absolute;
-  left: 22%;
-  width: 56%;
-  bottom: 100%;
-  height: 46px;
-  overflow: visible;
-}
-.wire path { fill: none; stroke: #b9b9b9; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.wire circle { fill: #9a9a9a; }
 
 .frame {
   height: min(var(--h), calc(78vw / var(--r)));
@@ -243,7 +260,7 @@ html, body {
   white-space: nowrap;
 }
 body.about-page { overflow: auto; height: auto; min-height: 100%; }
-body.about-page .top { background: #fff; }
+body.about-page .top { background: transparent; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .about {
   display: grid;
   grid-template-columns: auto minmax(0, 460px);
@@ -255,15 +272,13 @@ body.about-page .top { background: #fff; }
 }
 .about-portrait { margin: 0; --h: min(60vh, 560px); }
 
-/* subtle entrance: the portrait fades up gently, then the wire appears */
+/* subtle entrance: the portrait fades up gently */
 .about-portrait .hang { translate: none; animation: none; opacity: 1; }
 .about-portrait .frame { animation: settle 1.6s var(--ease-out) .1s both; }
-.about-portrait .wire { animation: soft-in 1.2s ease .7s both; }
 @keyframes settle {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: none; }
 }
-@keyframes soft-in { from { opacity: 0; } to { opacity: 1; } }
 .about-text h1 {
   margin: 0 0 26px;
   font-family: var(--sans);
@@ -325,6 +340,6 @@ body.about-page .top { background: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .hang, .work.is-hung .hang { animation: none; translate: none; rotate: none; opacity: 1; }
   .label { opacity: 1; transform: none; }
-  .about-portrait .frame, .about-portrait .wire { animation: none; }
+  .about-portrait .frame { animation: none; }
   .hint span { animation: none; }
 }

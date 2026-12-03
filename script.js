@@ -44,9 +44,6 @@ projects.forEach((p, i) => {
   work.innerHTML = `
     <div class="hang">
       <div class="sway">
-        <svg class="wire" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 46 L50 2 L100 46"/><circle cx="50" cy="2" r="2"/>
-        </svg>
         <div class="frame"><div class="photo">${picture}</div></div>
       </div>
     </div>
