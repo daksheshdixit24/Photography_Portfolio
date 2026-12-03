@@ -4,7 +4,6 @@
   --muted: #8b8b8b;
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --h: min(52vh, 580px);           /* height of a framed work */
-  --gap: clamp(72px, 11vw, 180px); /* wall space between works */
   --ease-out: cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -36,8 +35,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: .38;
+  opacity: .3;
   background-image:
     /* fine grain */
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .28 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
@@ -108,13 +106,27 @@ body::before {
 
 .track {
   display: flex;
-  align-items: center;
-  gap: var(--gap);
   width: max-content;
   height: 100%;
-  padding: 0 max(24px, 10vw) 0 max(24px, 8vw);
+  will-change: transform; /* keep the wall on the graphics card for smooth movement */
 }
 
+/* one project per screen; snapping makes each swipe land on exactly one */
+.wall { scroll-snap-type: x mandatory; }
+.wall.is-gliding { scroll-snap-type: none; }
+.slide {
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px clamp(20px, 6vw, 80px) 64px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.intro-slide { gap: clamp(48px, 9vw, 150px); }
 .wall-intro {
   flex: none;
   width: min(340px, 70vw);
@@ -331,8 +343,18 @@ body.about-page .top { background: transparent; backdrop-filter: blur(10px); -we
 }
 
 /* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  .intro-slide {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 28px;
+  }
+  .intro-slide .wall-intro h1 { font-size: 40px; margin-bottom: 10px; }
+  .intro-slide .work { --h: 40vh; align-self: center; }
+}
 @media (max-width: 600px) {
-  :root { --h: 50vh; --gap: 56px; }
+  :root { --h: 50vh; }
   .label { margin-top: 22px; }
 }
 

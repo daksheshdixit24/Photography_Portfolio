@@ -3,23 +3,24 @@
 // To use a real photo, add  src: "images/your-photo.jpg"
 // and set ratio to the photo's width ÷ height (e.g. 3/2, 4/5).
 // "description" is the short text shown under each work (1–3 sentences).
+// "wall" is the background colour while that project is on screen.
 // ------------------------------------------------------------
 const projects = [
-  { title: "Project One",   place: "Place", year: 2026, count: 12, ratio: 4 / 5, tones: ["#d8d2c8", "#9c958a"],
+  { title: "Project One",   place: "Place", year: 2026, count: 12, ratio: 4 / 5, wall: "#f6f1e9", tones: ["#d8d2c8", "#9c958a"],
     description: "A short description of the project goes here — what it is about and where it was made." },
-  { title: "Project Two",   place: "Place", year: 2025, count: 18, ratio: 3 / 2, tones: ["#c9cfd4", "#6f7a82"],
+  { title: "Project Two",   place: "Place", year: 2025, count: 18, ratio: 3 / 2, wall: "#e9edf0", tones: ["#c9cfd4", "#6f7a82"],
     description: "Two or three lines about the idea behind this series and what drew you to it." },
-  { title: "Project Three", place: "Place", year: 2025, count: 9,  ratio: 1,     tones: ["#e1d9d0", "#b08f78"],
+  { title: "Project Three", place: "Place", year: 2025, count: 9,  ratio: 1,     wall: "#f3e7df", tones: ["#e1d9d0", "#b08f78"],
     description: "A few words on the place, the people, or the light that shaped this work." },
-  { title: "Project Four",  place: "Place", year: 2024, count: 24, ratio: 2 / 3, tones: ["#cfd3c8", "#7d8670"],
+  { title: "Project Four",  place: "Place", year: 2024, count: 24, ratio: 2 / 3, wall: "#e8ece2", tones: ["#cfd3c8", "#7d8670"],
     description: "Describe the project in a sentence or two. Keep it short; the photographs do the rest." },
-  { title: "Project Five",  place: "Place", year: 2024, count: 15, ratio: 16 / 10, tones: ["#d4d4d4", "#5e5e5e"],
+  { title: "Project Five",  place: "Place", year: 2024, count: 15, ratio: 16 / 10, wall: "#ecebe8", tones: ["#d4d4d4", "#5e5e5e"],
     description: "Where, when and why — a brief note to set the scene for the viewer." },
-  { title: "Project Six",   place: "Place", year: 2023, count: 11, ratio: 4 / 5, tones: ["#dcd3cf", "#8e7069"],
+  { title: "Project Six",   place: "Place", year: 2023, count: 11, ratio: 4 / 5, wall: "#f1e6e4", tones: ["#dcd3cf", "#8e7069"],
     description: "A short description of the project goes here." },
-  { title: "Project Seven", place: "Place", year: 2023, count: 20, ratio: 3 / 2, tones: ["#cdd2d9", "#4f5d6e"],
+  { title: "Project Seven", place: "Place", year: 2023, count: 20, ratio: 3 / 2, wall: "#e6eaef", tones: ["#cdd2d9", "#4f5d6e"],
     description: "One or two sentences about the series, its subject and its mood." },
-  { title: "Project Eight", place: "Place", year: 2022, count: 7,  ratio: 5 / 7, tones: ["#e0dccf", "#a19a7c"],
+  { title: "Project Eight", place: "Place", year: 2022, count: 7,  ratio: 5 / 7, wall: "#f2ecdc", tones: ["#e0dccf", "#a19a7c"],
     description: "A closing note about this body of work and what it means to you." },
 ];
 
@@ -30,11 +31,18 @@ const bar = document.getElementById("bar");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pad = (n) => String(n).padStart(2, "0");
 
-// ---------- Build the works ----------
+// ---------- Build the works: one full-screen "slide" per project ----------
+const introSlide = track.querySelector(".slide"); // the "Projects" screen
 projects.forEach((p, i) => {
+  // project 1 sits beside the "Projects" heading; every other project gets its own screen
+  let slide = introSlide;
+  if (i > 0) {
+    slide = document.createElement("section");
+    slide.className = "slide";
+  }
+
   const work = document.createElement("article");
   work.className = "work";
-  work.tabIndex = 0;
   work.style.setProperty("--r", p.ratio);
 
   const picture = p.src
@@ -53,12 +61,15 @@ projects.forEach((p, i) => {
       <p>${p.place}, ${p.year}<br>${p.count} photographs</p>
       ${p.description ? `<p class="desc">${p.description}</p>` : ""}
     </div>`;
-  track.appendChild(work);
+  slide.appendChild(work);
+  if (i > 0) track.appendChild(slide);
 });
 
+const slides = [...track.querySelectorAll(".slide")]; // slide 0 = "Projects" + project 1
 const works = [...track.querySelectorAll(".work")];
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
-// ---------- Hang each work as it first comes into view ----------
+// ---------- Settle each work as it arrives on screen ----------
 function startHanging() {
   if (reduceMotion || !("IntersectionObserver" in window)) {
     works.forEach((w) => w.classList.add("is-hung"));
@@ -66,81 +77,126 @@ function startHanging() {
   }
   const io = new IntersectionObserver(
     (entries) => {
-      let n = 0;
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
-        e.target.style.setProperty("--delay", `${n++ * 0.18}s`);
         e.target.classList.add("is-hung");
         io.unobserve(e.target);
       });
     },
-    { root: wall, rootMargin: "0px 10% 0px 0px" }
+    { root: wall, threshold: 0.35 }
   );
   works.forEach((w) => io.observe(w));
 }
-// short pause so the page settles before frames drop in
 setTimeout(startHanging, reduceMotion ? 0 : 300);
 
-// ---------- Turn vertical scrolling into walking along the wall ----------
-let target = 0, current = 0, driving = false;
-const maxScroll = () => wall.scrollWidth - wall.clientWidth;
-const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+// ---------- One scroll = one project ----------
+let index = 0;          // which slide is showing
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+wall.scrollLeft = 0;    // always open on the first screen
+let glideId = 0;        // cancels an older glide if a new one starts
+let gliding = false;
 
-function glideBy(dx) {
-  if (!driving) target = current = wall.scrollLeft;
-  target = clamp(target + dx, 0, maxScroll());
-  driving = true;
+function glideTo(i) {
+  index = clamp(i, 0, slides.length - 1);
+  const start = wall.scrollLeft;
+  const end = index * wall.clientWidth;
+  const dist = end - start;
+  const id = ++glideId;
+  const duration = reduceMotion ? 0 : 750;
+
+  if (!duration || Math.abs(dist) < 1) { wall.scrollLeft = end; return; }
+
+  gliding = true;
+  wall.classList.add("is-gliding"); // pause snapping while we animate
+  const t0 = performance.now();
+  const ease = (t) => 1 - Math.pow(1 - t, 4); // moves at once, then settles gently
+
+  (function step(now) {
+    if (id !== glideId) return;
+    const t = Math.min((now - t0) / duration, 1);
+    wall.scrollLeft = start + dist * ease(t);
+    if (t < 1) requestAnimationFrame(step);
+    else { gliding = false; wall.classList.remove("is-gliding"); }
+  })(t0);
 }
 
+// Mouse wheel / trackpad: a whole gesture (including trackpad "coasting")
+// counts as ONE step. The next step needs a short pause in scrolling.
+let wheelLocked = false, wheelSum = 0, wheelIdle, lastMag = 0;
 wall.addEventListener(
   "wheel",
   (e) => {
-    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // sideways swipes stay native
     e.preventDefault();
-    glideBy(e.deltaY * (e.deltaMode === 1 ? 32 : 1));
+    const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    const mag = Math.abs(d);
+    clearTimeout(wheelIdle);
+    wheelIdle = setTimeout(() => { wheelLocked = false; wheelSum = 0; }, 150);
+    // trackpad "coasting" fades out; a new swipe makes the numbers jump up again
+    if (wheelLocked && !gliding && mag > lastMag * 1.6 + 4) { wheelLocked = false; wheelSum = 0; }
+    lastMag = mag;
+    if (wheelLocked) return;
+    wheelSum += d;
+    if (Math.abs(wheelSum) > 24) {
+      wheelLocked = true;
+      glideTo(index + Math.sign(wheelSum));
+      wheelSum = 0;
+    }
   },
   { passive: false }
 );
 
+// Keyboard
 addEventListener("keydown", (e) => {
-  const step = wall.clientWidth * 0.7;
-  if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); glideBy(step); }
-  if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); glideBy(-step); }
-  if (e.key === "Home") glideBy(-maxScroll());
-  if (e.key === "End") glideBy(maxScroll());
+  if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); glideTo(index + 1); }
+  if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); glideTo(index - 1); }
+  if (e.key === "Home") glideTo(0);
+  if (e.key === "End") glideTo(slides.length - 1);
 });
 
-// ---------- Every frame: glide, sway, parallax, counter ----------
+// Touch: swiping uses the browser's own snapping (one slide per swipe);
+// keep our index in step with wherever it lands.
+wall.addEventListener("scroll", () => {
+  if (!gliding) index = Math.round(wall.scrollLeft / wall.clientWidth);
+}, { passive: true });
+
+// Keep the current project centred if the window is resized
+addEventListener("resize", () => { wall.scrollLeft = index * wall.clientWidth; });
+
+// ---------- Wall colour: fades between each project's own colour ----------
+const hexToRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+const wallColours = projects.map((p) => hexToRgb(p.wall || "#f6f1e9"));
+const rootStyle = document.documentElement.style;
+let lastWall = "";
+function paintWall(pos) {
+  const i = clamp(Math.floor(pos), 0, wallColours.length - 1);
+  const j = clamp(i + 1, 0, wallColours.length - 1);
+  const t = clamp(pos - i, 0, 1);
+  const rgb = wallColours[i].map((c, k) => Math.round(c + (wallColours[j][k] - c) * t));
+  const colour = `rgb(${rgb.join(",")})`;
+  if (colour !== lastWall) { rootStyle.backgroundColor = colour; lastWall = colour; }
+}
+
+// ---------- Every frame: sway, parallax, counter, wall colour ----------
 let last = 0, velocity = 0;
 
 function tick() {
-  if (driving) {
-    current += (target - current) * 0.075;
-    if (Math.abs(target - current) < 0.5) { current = target; driving = false; }
-    wall.scrollLeft = current;
-  } else {
-    current = wall.scrollLeft;
-  }
-
   const x = wall.scrollLeft;
   velocity += (x - last - velocity) * 0.06;
   last = x;
 
-  const mid = wall.clientWidth / 2;
-  let nearest = 0, nearestDist = Infinity;
-
+  const pos = x / wall.clientWidth; // 0 = first screen (project 1), 1 = project 2, …
   works.forEach((w, i) => {
-    const r = w.getBoundingClientRect();
-    const offset = (r.left + r.width / 2 - mid) / wall.clientWidth; // -1 … 1 around centre
-    if (Math.abs(offset) < nearestDist) { nearestDist = Math.abs(offset); nearest = i; }
+    const offset = i - pos;         // 0 when this project is on screen
     if (reduceMotion || Math.abs(offset) > 1.5) return;
     w.style.setProperty("--px", `${clamp(offset * -6, -7, 7).toFixed(2)}%`);
-    w.style.setProperty("--sway", `${clamp(velocity * -0.025, -1, 1).toFixed(2)}deg`);
+    w.style.setProperty("--sway", `${clamp(velocity * -0.02, -1, 1).toFixed(2)}deg`);
   });
 
-  const progress = maxScroll() ? x / maxScroll() : 0;
-  bar.style.transform = `scaleX(${progress})`;
-  countEl.textContent = `${pad(nearest + 1)} / ${pad(works.length)}`;
+  paintWall(pos);
+
+  const current = clamp(Math.round(pos) + 1, 1, works.length);
+  countEl.textContent = `${pad(current)} / ${pad(works.length)}`;
+  bar.style.transform = `scaleX(${clamp((pos + 1) / works.length, 0, 1)})`;
 
   requestAnimationFrame(tick);
 }
