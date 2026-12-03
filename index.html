@@ -5,9 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>Dakshesh — Photography</title>
-  <style>
-    html, body { margin: 0; height: 100%; background: #fff; }
-  </style>
+  <meta name="description" content="Photography by Dakshesh. Each work on the wall is one project.">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body></body>
+<body>
+
+  <header class="top">
+    <a class="name" href="./">Dakshesh</a>
+    <nav class="nav"><a href="about.html">About</a></nav>
+  </header>
+
+  <!-- The exhibition wall: scrolls sideways, one framed work per project -->
+  <main class="wall" id="wall" tabindex="0" aria-label="Projects">
+    <div class="track" id="track">
+      <section class="wall-intro">
+        <h1>Projects</h1>
+        <p class="hint">Scroll or swipe to walk the wall <span aria-hidden="true">→</span></p>
+      </section>
+      <!-- works are added here by script.js -->
+    </div>
+  </main>
+
+  <footer class="bottom">
+    <span class="count" id="count">00 / 00</span>
+    <span class="progress" aria-hidden="true"><i id="bar"></i></span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
 </html>
