@@ -6,7 +6,8 @@
 // "wall" is the background colour while that project is on screen.
 // ------------------------------------------------------------
 const projects = [
-  { title: "Project One",   place: "Place", year: 2026, count: 12, ratio: 4 / 5, wall: "#f6f1e9", tones: ["#d8d2c8", "#9c958a"],
+  { title: "Neighbourhood of Gods", place: "Jamalpur", year: 2026, count: 12, ratio: 2000 / 1501, wall: "#f6f1e9",
+    src: "images/neighbourhood-of-gods-01.jpg", tones: ["#d8d2c8", "#9c958a"],
     description: "A short description of the project goes here — what it is about and where it was made." },
   { title: "Project Two",   place: "Place", year: 2025, count: 18, ratio: 3 / 2, wall: "#e9edf0", tones: ["#c9cfd4", "#6f7a82"],
     description: "Two or three lines about the idea behind this series and what drew you to it." },
@@ -145,6 +146,10 @@ wall.addEventListener(
   { passive: false }
 );
 
+// Arrow button (bottom right)
+const nextBtn = document.getElementById("next");
+nextBtn.addEventListener("click", () => glideTo(index + 1));
+
 // Keyboard
 addEventListener("keydown", (e) => {
   if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); glideTo(index + 1); }
@@ -173,8 +178,25 @@ function paintWall(pos) {
   const t = clamp(pos - i, 0, 1);
   const rgb = wallColours[i].map((c, k) => Math.round(c + (wallColours[j][k] - c) * t));
   const colour = `rgb(${rgb.join(",")})`;
-  if (colour !== lastWall) { rootStyle.backgroundColor = colour; lastWall = colour; }
+  if (colour !== lastWall) {
+    rootStyle.backgroundColor = colour;
+    // progress bar: a deeper shade of the same wall colour (an exact match would be invisible)
+    const [h, sat] = rgbToHsl(rgb);
+    bar.style.background = `hsl(${h} ${Math.round(Math.min(sat * 0.9, 45))}% 42%)`;
+    progressTrack.style.background = `hsl(${h} ${Math.round(Math.min(sat * 0.9, 45))}% 42% / .18)`;
+    lastWall = colour;
+  }
 }
+function rgbToHsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return [0, 0, l * 100];
+  const d = max - min;
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [Math.round(((h * 60) + 360) % 360), s * 100, l * 100];
+}
+const progressTrack = document.querySelector(".progress");
 
 // ---------- Every frame: sway, parallax, counter, wall colour ----------
 let last = 0, velocity = 0;
@@ -196,6 +218,7 @@ function tick() {
 
   const current = clamp(Math.round(pos) + 1, 1, works.length);
   countEl.textContent = `${pad(current)} / ${pad(works.length)}`;
+  nextBtn.disabled = current === works.length; // hide the arrow on the last project
   bar.style.transform = `scaleX(${clamp((pos + 1) / works.length, 0, 1)})`;
 
   requestAnimationFrame(tick);

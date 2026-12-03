@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f6f1e9">
   <title>Dakshesh — Photography</title>
   <meta name="description" content="Photography by Dakshesh. Each work on the wall is one project.">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
 
@@ -21,7 +21,6 @@
       <section class="slide intro-slide">
         <div class="wall-intro">
           <h1>Projects</h1>
-          <p class="hint">Scroll or swipe to walk the wall <span aria-hidden="true">→</span></p>
         </div>
       </section>
       <!-- works are added here by script.js -->
@@ -30,9 +29,14 @@
 
   <footer class="bottom">
     <span class="count" id="count">00 / 00</span>
-    <span class="progress" aria-hidden="true"><i id="bar"></i></span>
+    <span class="bottom-right">
+      <span class="progress" aria-hidden="true"><i id="bar"></i></span>
+      <button class="next" id="next" type="button" aria-label="Next project">
+        <svg viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6h30M25 1l5 5-5 5"/></svg>
+      </button>
+    </span>
   </footer>
 
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=27"></script>
 </body>
 </html>

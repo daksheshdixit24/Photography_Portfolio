@@ -38,10 +38,37 @@ body::before {
   opacity: .3;
   background-image:
     /* fine grain */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .28 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
     /* soft plaster patches */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .38 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .45 0 0 0 0 .45 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
   background-size: 220px 220px, 900px 900px;
+}
+
+/* ---------- Film grain ----------
+   Fine black-and-white specks over the wall (behind the photos) that shift
+   about ten times a second, like grain in projected film. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -120px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 2.6 0 0 -1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: grain .8s steps(1) infinite;
+  will-change: transform;
+}
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  12%  { transform: translate(-37px, 21px); }
+  25%  { transform: translate(53px, -41px); }
+  37%  { transform: translate(-61px, -13px); }
+  50%  { transform: translate(17px, 67px); }
+  62%  { transform: translate(71px, 9px); }
+  75%  { transform: translate(-23px, -71px); }
+  87%  { transform: translate(43px, 47px); }
 }
 
 /* ---------- Header & footer ---------- */
@@ -111,9 +138,11 @@ body::before {
   will-change: transform; /* keep the wall on the graphics card for smooth movement */
 }
 
+
 /* one project per screen; snapping makes each swipe land on exactly one */
 .wall { scroll-snap-type: x mandatory; }
 .wall.is-gliding { scroll-snap-type: none; }
+.intro-slide .work { --size: .95; } /* project 1: 5% smaller */
 .slide {
   flex: 0 0 100vw;
   width: 100vw;
@@ -132,21 +161,40 @@ body::before {
   width: min(340px, 70vw);
 }
 .wall-intro h1 {
-  margin: 0 0 22px;
+  margin: 0;
   font-family: var(--sans);
   font-weight: 400;
   font-size: clamp(40px, 6vw, 76px);
   line-height: 1;
   letter-spacing: -.025em;
 }
-.hint {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: .06em;
-  color: var(--muted);
+/* arrow at the bottom right: click to go to the next project */
+.bottom-right { display: flex; align-items: center; gap: 22px; }
+.next {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px -10px -12px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: opacity .5s ease;
 }
-.hint span { display: inline-block; animation: nudge 1.8s ease-in-out infinite; }
-@keyframes nudge { 50% { transform: translateX(6px); } }
+.next svg {
+  width: 30px;
+  height: 12px;
+  overflow: visible;
+  animation: nudge 2.2s ease-in-out infinite;
+}
+.next path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.next:hover svg { animation-play-state: paused; transform: translateX(4px); }
+.next:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+.next[disabled] { opacity: 0; cursor: default; pointer-events: none; }
+@keyframes nudge { 50% { transform: translateX(5px); } }
 
 /* ---------- One work = one project ---------- */
 .work {
@@ -192,9 +240,12 @@ body::before {
 
 
 .frame {
-  height: min(var(--h), calc(78vw / var(--r)));
-  aspect-ratio: var(--r);
-  padding: calc(min(var(--h), calc(78vw / var(--r))) * .055);
+  /* --fh = overall frame height; the white border (mount) is the same on all sides,
+     and the opening inside always has the photo's exact shape, so nothing is cropped */
+  --fh: calc(min(var(--h), calc(78vw / var(--r))) * var(--size, 1));
+  --mat: max(5px, calc(var(--fh) * .016));
+  width: max-content;
+  padding: var(--mat);
   background: #fff;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, .06),
@@ -213,17 +264,26 @@ body::before {
 
 .photo {
   position: relative;
-  width: 100%;
-  height: 100%;
+  height: calc(var(--fh) - 2 * var(--mat));
+  aspect-ratio: var(--r);
   overflow: hidden;
   background: #eee;
 }
-.photo > * {
+/* real photographs: always shown whole, never cropped */
+.photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* placeholders keep the gentle sliding effect */
+.photo > .placeholder {
   position: absolute;
   inset: 0 -8%;
   width: 116%;
   height: 100%;
-  object-fit: cover;
   transform: translateX(var(--px, 0%));
 }
 /* placeholder print until real photographs are added */
@@ -350,7 +410,7 @@ body.about-page .top { background: transparent; backdrop-filter: blur(10px); -we
     justify-content: center;
     gap: 28px;
   }
-  .intro-slide .wall-intro h1 { font-size: 40px; margin-bottom: 10px; }
+  .intro-slide .wall-intro h1 { font-size: 40px; margin-bottom: 0; }
   .intro-slide .work { --h: 40vh; align-self: center; }
 }
 @media (max-width: 600px) {
@@ -360,8 +420,9 @@ body.about-page .top { background: transparent; backdrop-filter: blur(10px); -we
 
 /* ---------- Respect "reduce motion" settings ---------- */
 @media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
   .hang, .work.is-hung .hang { animation: none; translate: none; rotate: none; opacity: 1; }
   .label { opacity: 1; transform: none; }
   .about-portrait .frame { animation: none; }
-  .hint span { animation: none; }
+  .next svg { animation: none; }
 }
