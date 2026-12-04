@@ -26,11 +26,14 @@ const projects = [
         // photographs scattered around the chapter's picture: x / y = where each one's centre
         // sits (% of the screen), w = its width (% of the screen width); px / py / pw = the same on phones
         scatter: [
-          { src: "images/nog-01.jpg", ratio: 4 / 3, x: 20, y: 31, w: 12, px: 26, py: 22, pw: 26 }, // vegetable seller
-          { src: "images/nog-02.jpg", ratio: 3 / 4, x: 82, y: 34, w: 11, px: 78, py: 24, pw: 26 }, // shrine doorway
-          { src: "images/nog-03.jpg", ratio: 3 / 4, x: 30, y: 74, w: 10, px: 24, py: 76, pw: 26 }, // the lane
-          { src: "images/nog-04.jpg", ratio: 4 / 3, x: 74, y: 76, w: 15, px: 70, py: 78, pw: 34 }, // traffic
-          { src: "images/nog-05.jpg", ratio: 4 / 3, x: 13, y: 55, w: 17, px: 58, py: 92, pw: 40 }, // the boy
+          { src: "images/nog-01.jpg", ratio: 4 / 3, x: 20, y: 31, w: 12, px: 25, py: 15, pw: 30 }, // vegetable seller
+          { src: "images/nog-02.jpg", ratio: 3 / 4, x: 82, y: 32, w: 11, px: 30, py: 31, pw: 22 }, // shrine doorway
+          { src: "images/nog-03.jpg", ratio: 3 / 4, x: 30, y: 74, w: 10, px: 22, py: 73, pw: 22 }, // the lane
+          { src: "images/nog-04.jpg", ratio: 4 / 3, x: 74, y: 76, w: 15, px: 70, py: 72, pw: 32 }, // traffic
+          { src: "images/nog-05.jpg", ratio: 4 / 3, x: 13, y: 55, w: 17, px: 34, py: 89, pw: 40 }, // the boy
+          { src: "images/nog-06.jpg", ratio: 3 / 4, x: 58, y: 19, w: 9,  px: 73, py: 15, pw: 22 }, // the pot shop
+          { src: "images/nog-07.jpg", ratio: 3 / 4, x: 90, y: 63, w: 10, px: 75, py: 32, pw: 22 }, // man at the stairwell
+          { src: "images/nog-08.jpg", ratio: 4 / 3, x: 49, y: 86, w: 12, px: 80, py: 90, pw: 30 }, // feet on the mat
         ] },
       // "Per Load" (chapter 2) taken off for now; its picture is kept in images/city-of-chaos-ch2-thumb.jpg
     ] },

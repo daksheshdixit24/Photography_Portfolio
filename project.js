@@ -62,7 +62,6 @@ if (p.chapters && p.chapters.length) {
       <div class="ch">
         <div class="ch-main">
           ${t && t.src ? `<figure class="ch-pic" style="--r:${t.ratio || 4 / 3}"><img src="${t.src}" alt="${c.title}"></figure>` : ""}
-          <h2 class="ch-name"><span>${c.title}</span></h2>
         </div>
         ${left ? `<p class="ch-text ch-text-left">${left}</p>` : ""}
         ${right ? `<p class="ch-text ch-text-right">${right}</p>` : ""}
@@ -79,17 +78,6 @@ if (p.chapters && p.chapters.length) {
   photos.forEach((ph, i) => list.appendChild(plateHTML(ph, i + 1)));
 }
 
-// each chapter name is sized to 70% of the chapter's picture width (30% smaller than edge to edge), centred under it
-function fitChapterNames() {
-  document.querySelectorAll(".ch-main").forEach((m) => {
-    const h = m.querySelector(".ch-name"), span = h.querySelector("span");
-    h.style.fontSize = "100px";                                // measure at a known size…
-    const textW = span.getBoundingClientRect().width;
-    if (textW) h.style.fontSize = `${100 * m.clientWidth / textW * 0.7}px`; // …then 70% of the picture's width
-  });
-}
-fitChapterNames();
-if (document.fonts) document.fonts.ready.then(() => { fitChapterNames(); measure(); });
 
 // each photograph is revealed as it scrolls into view
 const plates = [...list.querySelectorAll(".plate, .ch, .ch-scatter")];
@@ -183,7 +171,7 @@ addEventListener("touchend", (e) => {          // …and settles one step on whe
   glideTo(d < -40 ? at_ + 1 : d > 40 ? at_ - 1 : at_);
 });
 
-addEventListener("resize", () => { fitChapterNames(); measure(); scrollTo({ top: stops[at_] || 0, behavior: "instant" }); });
+addEventListener("resize", () => { measure(); scrollTo({ top: stops[at_] || 0, behavior: "instant" }); });
 addEventListener("load", () => { measure(); at_ = nearest(); });
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 measure();
