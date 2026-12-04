@@ -436,49 +436,82 @@ body.about-page .top { background: transparent; backdrop-filter: blur(10px); -we
 /* the home page locks scrolling (the wall moves sideways instead); these pages scroll normally */
 html.scroll-page { overflow-y: auto; height: auto; }
 body.project-page { overflow: auto; height: auto; min-height: 100%; }
-body.project-page .top { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.project {
-  padding: clamp(100px, 15vh, 160px) clamp(20px, 6vw, 80px) 60px;
+body.project-page .top { backdrop-filter: none; -webkit-backdrop-filter: none; }   /* no frosted strip: photos pass cleanly under the header */
+.project { padding: 0; }
+/* the page moves one full screen at a time (project.js): the text, then each photograph */
+.step {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 90px clamp(20px, 6vw, 80px) 50px;
 }
 .project-intro {
-  max-width: 1100px;
-  margin: 0 auto clamp(56px, 10vh, 100px);
+  max-width: none;
+  margin: 0;
   text-align: center;
+}
+.project-intro.step { align-content: center; padding-top: 90px; padding-bottom: 90px; }   /* equal space above and below, so the text sits exactly in the middle */
+.project-intro.step { position: relative; }
+/* the title sits at the very bottom of the opening screen, centred */
+.project-intro .map-root {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(28px, 5vh, 48px);
+  width: auto;
 }
 /* title: small and quiet — the photographs carry the page */
 .project-intro h1 {
   margin: 0 0 6px;
   font-weight: 300;                      /* Helvetica Neue Light */
+  font-style: italic;
   font-size: clamp(14px, 1.15vw, 16px);
   line-height: 1.2;
   letter-spacing: .01em;
 }
 .project-meta { margin: 0; font-size: 12px; color: var(--muted); }
-.project-desc { margin: clamp(40px, 7vh, 64px) auto 0; max-width: 460px; font-size: 15px; line-height: 1.7; color: #444; }
+/* description: a body of text in IvyPresto Display, left-aligned in a centred column */
+.project-desc {
+  margin: 0 auto;
+  max-width: 1040px;
+  text-align: left;
+  /* IvyPresto Display Thin, served by Adobe Fonts (kit fkq4exw, loaded in project.html);
+     the web project holds only the Thin (100) weight */
+  font-family: "ivypresto-display", "IvyPresto Display", Baskerville, "Baskerville Old Face", Georgia, serif;
+  font-weight: 100;
+  font-size: 40px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.project-desc p { margin: 0 0 .9em; }
+.project-desc p:last-child { margin-bottom: 0; }
 .project-desc:empty { display: none; }
+@media (max-width: 1000px) {
+  .project-desc { font-size: 34px; }   /* tablets and small laptops */
+}
+@media (max-width: 600px) {
+  .project-desc { font-size: 26px; }   /* 40px is too large for a phone screen */
+}
 
 /* photographs: one after another, each whole (never cropped) */
-.project-photos {
-  display: grid;
-  justify-items: center;
-  gap: clamp(56px, 14vh, 140px);
-}
+.project-photos { display: block; }
+.project-intro > * { width: min(100%, 1040px); }
 .plate {
   position: relative;
   margin: 0;
-  width: min(100%, 1100px, calc(82vh * var(--r)));
+  width: min(100%, 1100px, calc((100svh - 160px) * var(--r)));   /* always fits on one screen */
   aspect-ratio: var(--r);
-  overflow: hidden;
-  background: rgba(0, 0, 0, .04);
+  /* the shadow arrives once the photo is fully revealed */
+  transition: box-shadow .9s ease 1s;
+}
+.plate.is-in {
   box-shadow:
     0 1px 2px rgba(0, 0, 0, .06),
     0 16px 34px -14px rgba(0, 0, 0, .28),
     0 38px 60px -40px rgba(0, 0, 0, .25);
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 1.1s ease, transform 1.3s var(--ease-out);
 }
-.plate.is-in { opacity: 1; transform: none; }
 .plate img, .plate .placeholder {
   position: absolute;
   inset: 0;
@@ -486,6 +519,14 @@ body.project-page .top { backdrop-filter: blur(10px); -webkit-backdrop-filter: b
   height: 100%;
   display: block;
   object-fit: cover;
+  /* scroll reveal: the photo wipes open from the bottom while settling from a slight zoom */
+  clip-path: inset(100% 0 0 0);
+  transform: scale(1.12);
+  transition: clip-path 1.4s cubic-bezier(.77, 0, .18, 1), transform 1.8s var(--ease-out);
+}
+.plate.is-in img, .plate.is-in .placeholder {
+  clip-path: inset(0 0 0 0);
+  transform: none;
 }
 
 /* next project, at the bottom */
@@ -519,7 +560,7 @@ body.project-page .top { backdrop-filter: blur(10px); -webkit-backdrop-filter: b
 .work:hover .label .work-link h2 { background-size: 100% 1px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .plate { opacity: 1; transform: none; transition: none; }
+  .plate img, .plate .placeholder { clip-path: none; transform: none; transition: none; }
 }
 
 /* ---------- Chapters on a project page ---------- */
@@ -549,6 +590,7 @@ body.project-page .top { backdrop-filter: blur(10px); -webkit-backdrop-filter: b
   .chapter { opacity: 1; transform: none; transition: none; }
 }
 html.scroll-page { scroll-behavior: smooth; }
+html.scroll-page:has(.project-page) { scroll-behavior: auto; }   /* project.js does its own gliding */
 @media (prefers-reduced-motion: reduce) { html.scroll-page { scroll-behavior: auto; } }
 
 /* ---------- Project page: one picture per chapter, side by side under the title ---------- */
@@ -612,3 +654,128 @@ a.branch:hover .branch-pic {
   .branch-title { opacity: 1; background: linear-gradient(transparent 55%, rgba(0, 0, 0, .45)); place-items: end center; }
 }
 .branch:focus-visible { outline: 1px solid var(--ink); outline-offset: 8px; }
+
+/* ---------- Project page: a chapter's opening screen ----------
+   "Ch. One   I   The Neighborhood of Gods" on one line, the chapter's picture
+   under the numeral, and two short paragraphs staggered either side of it. */
+.ch {
+  --pic: clamp(176px, 20.25vw, 297px); /* 35% larger */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pic) minmax(0, 1fr);
+  column-gap: clamp(16px, 2vw, 28px);
+  align-items: center;
+  width: min(100%, 900px);
+}
+.ch-label, .ch-name {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;                     /* bold */
+  letter-spacing: .02em;
+}
+/* heading row: pinned to the top of the chapter screen, just under the site header;
+   label and name sit close either side of the numeral, which stays centred */
+.chapter-screen { position: relative; }
+.ch-head {
+  position: absolute;
+  top: clamp(56px, 8vh, 80px);
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;               /* just the chapter name, centred */
+  padding: 0 clamp(20px, 6vw, 80px);
+}
+/* trim each line's box to the height of its capital letters, so "Chapter", the numeral
+   and the chapter name are centred on the same line (not on their invisible line spacing) */
+.ch-head > * { text-box: trim-both cap alphabetic; }
+.ch-label { justify-self: end; }
+.ch-name  { justify-self: center; text-align: center; font-size: 20px; }
+.ch-num {
+  justify-self: center;
+  font-family: "ivypresto-display", "IvyPresto Display", Baskerville, Georgia, serif;
+  font-weight: 100;
+  font-size: clamp(48px, 5.4vw, 76px);
+  line-height: 1;
+}
+/* the chapter's picture with its name directly beneath, the name running edge to edge
+   (its size is set by fitChapterNames() in project.js) */
+.ch-main { grid-column: 2; grid-row: 2; position: relative; z-index: 1; }
+.ch-main .ch-name {
+  margin: 12px 0 0;
+  font-weight: 100;                     /* Helvetica Neue Thin */
+  white-space: nowrap;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+}
+.ch-main .ch-name span { display: inline-block; }
+.ch-pic {
+  margin: 0;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .35);
+}
+.ch-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ch-text {
+  margin: 0;
+  max-width: 250px;
+  font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+/* left paragraph: ends against the picture, starting halfway down it */
+.ch-text-left {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  position: relative;
+  z-index: 2;
+  justify-self: end;
+  align-self: start;
+  text-align: right;
+  margin-top: calc(var(--pic) * .42);
+}
+/* right paragraph: starts just right of centre, below the picture, level with the left one's end */
+.ch-text-right {
+  grid-column: 2 / 4;
+  grid-row: 3;
+  justify-self: start;
+  margin-left: calc(var(--pic) / 2 + 10px);
+  margin-top: 14px;
+}
+/* the screen settles in gently as it arrives */
+.ch { opacity: 0; transform: translateY(14px); transition: opacity 1s ease, transform 1.2s var(--ease-out); }
+.ch.is-in { opacity: 1; transform: none; }
+@media (max-width: 600px) {
+  .ch { --pic: 59.4vw; column-gap: 10px; }
+  .ch-text { font-size: 13px; max-width: none; }
+  .ch-text-left { grid-column: 1 / 3; margin-top: 18px; text-align: left; justify-self: stretch; grid-row: 3; }
+  .ch-text-right { grid-column: 1 / 4; margin: 14px 0 0; grid-row: 4; }
+  .ch-head { column-gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .ch { opacity: 1; transform: none; transition: none; } }
+/* photographs scattered around the chapter's picture: each one's centre sits at (--x, --y)
+   percent of the screen and it is --w percent of the screen wide; they drift in one by one */
+.ch-scatter { position: absolute; inset: 0; pointer-events: none; }
+.ch-scatter-pic {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1vw);
+  aspect-ratio: var(--r);
+  margin: 0;
+  overflow: hidden;
+  box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .35);
+  translate: -50% -50%;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1.1s ease var(--d), transform 1.3s var(--ease-out) var(--d);
+}
+.ch-scatter-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ch-scatter.is-in .ch-scatter-pic { opacity: .3; transform: none; } /* faded, so the centre picture leads */
+@media (max-width: 600px) {
+  .ch-scatter-pic { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: calc(var(--pw) * 1vw); }
+}
+@media (prefers-reduced-motion: reduce) { .ch-scatter-pic { opacity: .3; transform: none; transition: none; } }
