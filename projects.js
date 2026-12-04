@@ -23,17 +23,21 @@ const projects = [
       { title: "The Neighborhood of Gods", thumb: { src: "images/nog-centre.jpg", ratio: 1400 / 1051 }, photos: [],
         // two short paragraphs shown either side of the chapter's picture (fill in later)
         text: ["", ""],
-        // photographs scattered around the chapter's picture: x / y = where each one's centre
-        // sits (% of the screen), w = its width (% of the screen width); px / py / pw = the same on phones
+        // photographs scattered at random around the chapter's picture, each a different size;
+        // the page places them itself so they never overlap (see layoutScatter in project.js)
         scatter: [
-          { src: "images/nog-01.jpg", ratio: 4 / 3, x: 20, y: 31, w: 12, px: 25, py: 15, pw: 30 }, // vegetable seller
-          { src: "images/nog-02.jpg", ratio: 3 / 4, x: 82, y: 32, w: 11, px: 30, py: 31, pw: 22 }, // shrine doorway
-          { src: "images/nog-03.jpg", ratio: 3 / 4, x: 30, y: 74, w: 10, px: 22, py: 73, pw: 22 }, // the lane
-          { src: "images/nog-04.jpg", ratio: 4 / 3, x: 74, y: 76, w: 15, px: 70, py: 72, pw: 32 }, // traffic
-          { src: "images/nog-05.jpg", ratio: 4 / 3, x: 13, y: 55, w: 17, px: 34, py: 89, pw: 40 }, // the boy
-          { src: "images/nog-06.jpg", ratio: 3 / 4, x: 58, y: 19, w: 9,  px: 73, py: 15, pw: 22 }, // the pot shop
-          { src: "images/nog-07.jpg", ratio: 3 / 4, x: 90, y: 63, w: 10, px: 75, py: 32, pw: 22 }, // man at the stairwell
-          { src: "images/nog-08.jpg", ratio: 4 / 3, x: 49, y: 86, w: 12, px: 80, py: 90, pw: 30 }, // feet on the mat
+          { src: "images/nog-01.jpg", ratio: 4 / 3 }, // vegetable seller
+          { src: "images/nog-02.jpg", ratio: 3 / 4 }, // shrine doorway
+          { src: "images/nog-03.jpg", ratio: 3 / 4 }, // the lane
+          { src: "images/nog-04.jpg", ratio: 4 / 3 }, // traffic
+          { src: "images/nog-05.jpg", ratio: 4 / 3 }, // the boy
+          { src: "images/nog-06.jpg", ratio: 3 / 4 }, // the pot shop
+          { src: "images/nog-07.jpg", ratio: 3 / 4 }, // man at the stairwell
+          { src: "images/nog-08.jpg", ratio: 4 / 3 }, // feet on the mat
+          { src: "images/nog-09.jpg", ratio: 3 / 4 }, // tree and streetlamp
+          { src: "images/nog-10.jpg", ratio: 3 / 4 }, // the minarets
+          { src: "images/nog-11.jpg", ratio: 4 / 3 }, // goats
+          { src: "images/nog-12.jpg", ratio: 4 / 3 }, // the river through the fence
         ] },
       // "Per Load" (chapter 2) taken off for now; its picture is kept in images/city-of-chaos-ch2-thumb.jpg
     ] },
