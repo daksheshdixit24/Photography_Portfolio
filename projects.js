@@ -41,7 +41,8 @@ const projects = [
         ] },
       // "Per Load" (chapter 2) taken off for now; its picture is kept in images/city-of-chaos-ch2-thumb.jpg
     ] },
-  { slug: "project-two", title: "Project Two",   place: "Place", year: 2025, count: 18, ratio: 3 / 2, wall: "#e9edf0", tones: ["#c9cfd4", "#6f7a82"],
+  { slug: "project-two", title: "The Fifth Vital", place: "Place", year: 2025, count: 18, ratio: 2000 / 1500, wall: "#ffffff", texture: 0, tones: ["#c9cfd4", "#6f7a82"],
+    src: "images/per-load-cover.jpg?v=1", // black-and-white cover, from Jamalpur/Per Load/Jpeg/Thumbnail_Perload.jpg
     description: "Two or three lines about the idea behind this series and what drew you to it." },
   { slug: "project-three", title: "Project Three", place: "Place", year: 2025, count: 9,  ratio: 1,     wall: "#f3e7df", tones: ["#e1d9d0", "#b08f78"],
     description: "A few words on the place, the people, or the light that shaped this work." },
